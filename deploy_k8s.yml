@@ -1,0 +1,29 @@
+---
+- name: Deploy Kubernetes manifests to AKS
+  hosts: local
+  become: false
+  vars:
+    kubeconfig_path: ~/.kube/config
+    k8s_manifest_dir: /Users/gelsberg/Desktop/devproj/app   # Change path if needed
+  tasks:
+    - name: Ensure kubectl is installed
+      ansible.builtin.command: which kubectl
+      register: kubectl_check
+      failed_when: kubectl_check.rc != 0
+
+    - name: Apply deployment YAML
+      ansible.builtin.command:
+        cmd: kubectl apply -f {{ k8s_manifest_dir }}/deployment.yaml --kubeconfig {{ kubeconfig_path }}
+
+    - name: Apply service YAML
+      ansible.builtin.command:
+        cmd: kubectl apply -f {{ k8s_manifest_dir }}/service.yaml --kubeconfig {{ kubeconfig_path }}
+
+    - name: Get status of pods
+      ansible.builtin.command:
+        cmd: kubectl get pods --kubeconfig {{ kubeconfig_path }}
+      register: pods_output
+
+    - name: Display pods status
+      ansible.builtin.debug:
+        var: pods_output.stdout
